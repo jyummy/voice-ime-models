@@ -1,0 +1,38 @@
+name: mirror zhiyi-ml-flash
+# Mirrors the zhiyi-ml-flash slim ONNX set (Apache-2.0) from Hugging Face into the release zhiyi-ml-flash-1114,
+# plus the compact tables the voice-ime app reads (tools/convert_tables.py).
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mirror-zhiyi.yml', 'tools/convert_tables.py', 'tools/ATTRIBUTION-zhiyi.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  HF_REV: f642524e2b926c4b88eb945d27584cf4b40ee364
+  TAG: zhiyi-ml-flash-1114
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download (pinned revision) and convert
+        run: |
+          mkdir rel && cd rel
+          B="https://huggingface.co/zhiyi-ime/zhiyi-ml-flash/resolve/$HF_REV/onnx/slim"
+          for f in laya.one.next.slim.onnx tokenizer.json unified_vocab.json next_rows.json rl_agent_config.json LICENSE; do
+            curl -sSfL -o "$f" "$B/$f"
+          done
+          echo "8c84eb0169980529fdba84d83234007e345ea651a0ae0638cf15930c807ce02d  laya.one.next.slim.onnx" | sha256sum -c
+          python3 ../tools/convert_tables.py . .
+          cp ../tools/ATTRIBUTION-zhiyi.md ATTRIBUTION.md
+          sha256sum laya.one.next.slim.onnx zhiyi_tok.bin zhiyi_rows.bin zhiyi_units.txt LICENSE > SHA256SUMS
+          cat SHA256SUMS
+          ls -l
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd rel
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "zhiyi-ml-flash slim (1114) for voice-ime" --notes-file ATTRIBUTION.md
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber *
