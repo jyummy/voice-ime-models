@@ -9,4 +9,5 @@ Unchanged files: laya.one.next.slim.onnx, tokenizer.json, unified_vocab.json, ne
 
 Derived files (made by voice-ime tools/zhiyi/convert_tables.py from the files above, same license):
 zhiyi_tok.bin (tokenizer.json: single-character tokens, byte-fallback ids, BPE merges),
-zhiyi_rows.bin (next_rows.json: row texts, end row, zh/en row masks), zhiyi_units.txt (unified_vocab.json units).
+zhiyi_rows.bin (next_rows.json: row texts, end row, zh/en row masks), zhiyi_units.txt (unified_vocab.json units),
+laya.one.next.slim.inputs.onnx (tools/make_inputs_graph.py: the same graph with the default values of its inputs removed, so ONNX Runtime Java accepts them as inputs; weights unchanged).

@@ -4,7 +4,7 @@ name: mirror zhiyi-ml-flash
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/mirror-zhiyi.yml', 'tools/convert_tables.py', 'tools/ATTRIBUTION-zhiyi.md']
+    paths: ['.github/workflows/mirror-zhiyi.yml', 'tools/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,8 +25,10 @@ jobs:
           done
           echo "8c84eb0169980529fdba84d83234007e345ea651a0ae0638cf15930c807ce02d  laya.one.next.slim.onnx" | sha256sum -c
           python3 ../tools/convert_tables.py . .
+          pip install -q onnx
+          python3 ../tools/make_inputs_graph.py laya.one.next.slim.onnx laya.one.next.slim.inputs.onnx
           cp ../tools/ATTRIBUTION-zhiyi.md ATTRIBUTION.md
-          sha256sum laya.one.next.slim.onnx zhiyi_tok.bin zhiyi_rows.bin zhiyi_units.txt LICENSE > SHA256SUMS
+          sha256sum laya.one.next.slim.onnx laya.one.next.slim.inputs.onnx zhiyi_tok.bin zhiyi_rows.bin zhiyi_units.txt LICENSE > SHA256SUMS
           cat SHA256SUMS
           ls -l
       - name: Upload to the release
